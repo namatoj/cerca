@@ -13,6 +13,7 @@ import (
 var commandExplanations = map[string]string{
 	"run":            "run the forum",
 	"adduser":        "create a new user",
+	"invite":         "create new invitation",
 	"makeadmin":      "make an existing user an admin",
 	"migrate":        "manage database migrations",
 	"resetpw":        "reset a user's password",
@@ -28,7 +29,7 @@ func createHelpString(commandName string, usageExamples []string) string {
 
 	if commandName == "run" {
 		helpString += "\nCOMMANDS:\n"
-		cmds := []string{"adduser", "makeadmin", "migrate", "resetpw", "genauthkey", "version", "write-defaults"}
+		cmds := []string{"adduser", "invite", "makeadmin", "migrate", "resetpw", "genauthkey", "version", "write-defaults"}
 		for _, key := range cmds {
 			// pad first string with spaces to the right instead, set its expected width = 11
 			helpString += fmt.Sprintf("  %-15s%s\n", key, commandExplanations[key])
@@ -115,6 +116,8 @@ func main() {
 	switch command {
 	case "adduser":
 		user()
+	case "invite":
+		invite()
 	case "makeadmin":
 		admin()
 	case "migrate":
