@@ -2,16 +2,21 @@ package main
 
 import (
 	"flag"
-//	"gomod.cblgh.org/cerca/constants"
 	"gomod.cblgh.org/cerca/database"
 	"os"
 )
 
 func invite() {
 	var dbPath string
+	var amount int
+	var label string
+	var reusable bool
 
 	inviteFlags := flag.NewFlagSet("invite", flag.ExitOnError)
 	inviteFlags.StringVar(&dbPath, "database", "", "full path to the forum database; e.g. ./data/forum.db")
+	inviteFlags.IntVar(&amount, "amount", 1, "number of invites of the new invitation batch")
+	inviteFlags.StringVar(&label, "label", "", "label of the invitation batch")
+	inviteFlags.BoolVar(&reusable, "reusable", false, "set the invite to be reusable")
 
 	help := createHelpString("invite", []string{
 		`cerca invite -database "<path/to/forum.db>"`,
@@ -34,14 +39,14 @@ func invite() {
 		complain("couldn't find database at %s", dbPath)
 	}
 
-	// db := database.InitDB(dbPath)
+	db := database.InitDB(dbPath)
 
-	// TODO: implement db.CreateInvitation() and call it as
-	//invitationUrl, err := db.CreateInvitation()
+	systemUserid := db.GetSystemUserID()
+	err := db.CreateInvites(systemUserid, amount, label, reusable)
 
-	// if err != nil {
-	// 	complain("invitation creation failed (%w)", err)
-	// }
+	if err != nil {
+		complain("invitation creation failed (%v)", err)
+	}
 
 	// TODO: Think about if invitation creation should be added to moderation log
 	// if so take inspiration from cmd/cerca/reset.go and
